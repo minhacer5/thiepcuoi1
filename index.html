@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiệp Cưới Lê Quế Anh & Võ Trường Khang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js" type="module"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js" type="module"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js" type="module"></script>
+    <style>
+        :root {
+            --burgundy: #800020;
+            --beige: #fdfaf5;
+            --gold: #b8860b;
+            --gold-light: #e2c08d;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background-color: #1a1a1a;
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+        
+        /* ===== CANVAS TRÁI TIM ===== */
+        #heart-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        /* ===== HỌA TIẾT GÓC LUXURY ===== */
+        .corner-ornament {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0.65;
+            color: var(--gold-light);
+            filter:
+                drop-shadow(0 4px 12px rgba(184,134,11,0.15))
+                drop-shadow(0 2px 6px rgba(128,0,32,0.08));
+        }
+        
+        .corner-ornament path,
+        .corner-ornament circle,
+        .corner-ornament ellipse {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        
+        .corner-ornament .dot {
+            fill: currentColor;
+            stroke: none;
+        }
+        
+        .corner-tl { top: 8px; left: 8px; }
+        .corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+        .corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+        .corner-br { bottom: 8px; right: 8px; transform: scale(-1); }
+        
+        /* ===== NỀN HOA VĂN NHẸ ===== */
+        .section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(226,192,141,0.07) 1px, transparent 1px),
+                radial-gradient(circle at 80% 70%, rgba(128,0,32,0.03) 1px, transparent 1px),
+                linear-gradient(
+                    135deg,
+                    rgba(184,134,11,0.015) 0%,
+                    transparent 35%,
+                    rgba(128,0,32,0.01) 100%
+                );
+            background-size: 42px 42px, 60px 60px, 100% 100%;
+            pointer-events: none;
+        }
+        
+        /* ===== KHUNG CHÍNH ===== */
+        .main-wrapper {
+            max-width: 500px;
+            margin: 0 auto;
+            background:
+                linear-gradient(
+                    180deg,
+                    #fffefb 0%,
+                    #fdfaf5 45%,
+                    #faf5ef 100%
+                );
+            box-shadow:
+                0 0 50px rgba(0,0,0,0.8),
+                0 0 120px rgba(128,0,32,0.08);
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+        }
+        
+        /* ===== SECTION ===== */
+        .section {
+            padding: 70px 24px;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid rgba(184,134,11,0.08);
+        }
+        
+        /* ===== HERO ===== */
+        .hero-section {
+            height: 100vh;
+            min-height: 700px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-image:
+                linear-gradient(
+                    to bottom,
+                    rgba(0,0,0,0) 10%,
+                    rgba(0,0,0,0.35) 45%,
+                    rgba(128,0,32,0.92) 100%
+                ),
+                url('images/494A2170.JPG');
+            color: white;
+            padding: 40px 20px 90px;
+            position: relative;
+        }
+        
+        .script-font {
+            font-family: 'Great Vibes', cursive;
+            line-height: 1.15;
+            font-weight: 400;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        
+        #welcome-overlay {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at top, rgba(255,255,255,0.06), transparent 50%),
+                linear-gradient(135deg, var(--burgundy) 0%, #4a0012 100%);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: opacity 1s ease, visibility 1s;
+        }
+        
+        .welcome-frame {
+            border: 2px solid rgba(226,192,141,0.7);
+            border-radius: 24px;
+            padding: 50px 30px;
+            margin: 20px;
+            position: relative;
+            background: rgba(0,0,0,0.18);
+            backdrop-filter: blur(8px);
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.35),
+                inset 0 0 30px rgba(255,255,255,0.03);
+            z-index: 10001;
+        }
+        
+        .welcome-frame::before,
+        .welcome-frame::after {
+            content: "囍";
+            position: absolute;
+            color: var(--gold-light);
+            font-size: 26px;
+            width: 44px;
+            height: 44px;
+            background: #4a0012;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .welcome-frame::before { top: -22px; left: 50%; transform: translateX(-50%); }
+        .welcome-frame::after { bottom: -22px; left: 50%; transform: translateX(-50%); }
+        
+        .btn-open {
+            background: linear-gradient(135deg, #ffffff 0%, #fff8ef 100%);
+            color: var(--burgundy);
+            padding: 14px 42px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 32px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25), 0 0 20px rgba(226,192,141,0.25);
+            transition: all 0.35s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            z-index: 10002;
+            font-size: 13px;
+        }
+        
+        .info-box {
+            border: 1.5px solid rgba(184,134,11,0.45);
+            padding: 50px 22px;
+            background: rgba(255,255,255,0.92);
+            margin: 20px 0;
+            position: relative;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 18px 45px rgba(128,0,32,0.06), inset 0 0 30px rgba(184,134,11,0.05);
+        }
+        
+        .floral-divider {
+            width: 240px;
+            margin: 28px auto;
+            color: var(--gold-light);
+            opacity: 0.8;
+            filter: drop-shadow(0 2px 6px rgba(184,134,11,0.1));
+        }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+        
+        .photo-item {
+            aspect-ratio: 3 / 4;
+            border: 5px solid white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .btn-maps {
+            display: block;
+            text-align: center;
+            padding: 15px 18px;
+            background: linear-gradient(135deg, #800020 0%, #a3002a 100%);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 999px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 25px rgba(128,0,32,0.22);
+        }
+        
+        .music-control {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 1001;
+            cursor: pointer;
+        }
+        
+        .disc {
+            width: 56px;
+            height: 56px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+        }
+        
+        .rotating { animation: spin 5s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.85; } }
+        .heart-beat { animation: heartbeat 1.5s infinite ease-in-out; display: inline-block; }
+        
+        .reveal { opacity: 0; transform: translateY(35px); transition: all 0.9s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* ===== NEW STYLES: QR & WISHES ===== */
+        .wish-card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--burgundy);
+            text-align: left;
+        }
+        .qr-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px dashed var(--gold);
+            margin: 10px;
+        }
+        textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-family: inherit;
+            resize: none;
+        }
+        input {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+        .btn-send {
+            width: 100%;
+            background: var(--burgundy);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        #thank-you-msg {
+            display: none;
+            color: #16a34a;
+            font-weight: bold;
+            margin-top: 10px;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+
+        @media (max-width: 640px) {
+            .script-font.text-6xl { font-size: 5rem !important; }
+            .script-font.text-5xl { font-size: 4rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="heart-canvas"></canvas>
+
+<!-- Màn hình chào -->
+<div id="welcome-overlay">
+    <div class="welcome-frame text-center">
+        <svg class="corner-ornament corner-tl" viewBox="0 0 100 100" fill="var(--gold-light)">
+            <path d="M0,0 Q50,0 50,50 Q0,50 0,100 Q0,50 50,50 Q100,50 100,0 Z" opacity="0.5"/>
+            <circle cx="15" cy="15" r="5" fill="var(--gold-light)"/>
+        </svg>
+        <svg class="corner-ornament corner-tr" viewBox="0 0 100 100" fill="var(--gold-light)">
+            <path d="M0,0 Q50,0 50,50 Q0,50 0,100 Q0,50 50,50 Q100,50 100,0 Z" opacity="0.5"/>
+        </svg>
+
+        <h2 class="script-font text-4xl mb-6">Trân trọng kính mời quý gia đình</h2>
+        <div class="w-16 h-[1px] bg-gold-light mx-auto mb-6"></div>
+        <h1 class="text-xl tracking-[4px] font-light uppercase mb-2">Lễ Vu Quy của</h1>
+        <p class="text-5xl script-font text-gold-light mb-8">Quế Anh <br> & <br> Trường Khang</p>
+        <button onclick="startInvitation()" class="btn-open">Mở Thiệp Cưới</button>
+    </div>
+</div>
+
+<audio id="wedding-music" loop>
+    <source src="images/snaptik.vn_7605984763400310037.mp3_1.m4a" type="audio/mpeg">
+</audio>
+
+<div class="music-control" onclick="toggleMusic()">
+    <div id="music-disc" class="disc">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--burgundy)">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+    </div>
+</div>
+
+<div class="main-wrapper" id="main-content">
+    
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="text-center z-10">
+            <h2 class="uppercase tracking-[5px] text-[10px] mb-4 font-semibold">Trân trọng kính mời</h2>
+            <h1 class="script-font text-4xl md:text-6xl">Quế Anh</h1>
+            <p class="text-3xl my-2 font-light script-font">&</p>
+            <h1 class="script-font text-4xl md:text-6xl">Trường Khang</h1>
+            <div class="w-24 h-[1px] bg-white mx-auto my-6 opacity-60"></div>
+            <p class="text-2xl tracking-[5px]">23 . 05 . 2026</p>
+        </div>
+    </div>
+
+    <!-- Section Thông Tin Gia Đình -->
+    <div class="section reveal">
+        <div class="flex justify-center items-center gap-4 mb-8">
+            <img src="images/Phuong.png" alt="Phượng" class="w-20" onerror="this.style.display='none'">
+            <div class="text-5xl text-[#800020] font-bold drop-shadow-md">囍</div>
+            <img src="images/Rong.png" alt="Rồng" class="w-20" onerror="this.style.display='none'">
+        </div>
+
+        <div class="relative z-10">
+            <p class="uppercase tracking-widest text-[10px] mb-2 text-gray-400 font-bold">Trân trọng báo tin</p>
+            <p class="font-bold text-[#800020] text-sm mb-10 uppercase tracking-widest">Lễ Vu Quy của con chúng tôi</p>
+            
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-0 mb-10">
+                <div class="flex flex-col items-center text-center">
+                    <p class="font-bold text-[11px] text-[#800020] mb-2 border-b border-[#b8860b] px-1 pb-1">NHÀ GÁI</p>
+                    <p class="text-[10px] font-semibold uppercase">Lê Văn Kim</p>
+                    <p class="text-[10px] font-semibold uppercase">Lê Thị Mười Một</p>
+                    <p class="text-[8px] italic mt-1 leading-tight text-gray-500">Tổ 12 - Ấp Tân Lợi - Xã Tân Quới - Vĩnh Long</p>
+                    <div class="mt-6 relative">
+                        <h3 class="script-font text-2xl md:text-3xl text-[#b8860b] leading-tight">Lê <br> Quế <br> Anh</h3>
+                        <p class="text-[8px] uppercase tracking-widest mt-2 font-bold text-burgundy">Trưởng Nữ</p>
+                    </div>
+                </div>
+
+                <div class="px-2">
+                    <div class="heart-beat text-rose-500">
+                        <svg width="35" height="35" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center text-center">
+                    <p class="font-bold text-[11px] text-[#800020] mb-2 border-b border-[#b8860b] px-1 pb-1">NHÀ TRAI</p>
+                    <p class="text-[10px] font-semibold uppercase">Võ Văn Nhã</p>
+                    <p class="text-[10px] font-semibold uppercase">Lê Kim Phượng</p>
+                    <p class="text-[8px] italic mt-1 leading-tight text-gray-500">Tổ 3 - Ấp Thành An - Tân Quới - Vĩnh Long</p>
+                    <div class="mt-6">
+                        <h3 class="script-font text-2xl md:text-3xl text-[#b8860b] leading-tight">Võ <br>Trường <br> Khang</h3>
+                        <p class="text-[8px] uppercase tracking-widest mt-2 font-bold text-burgundy">Út Nam</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="floral-divider">
+                <svg viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="1">
+                    <path d="M0,10 Q25,0 50,10 T100,10" />
+                    <circle cx="50" cy="10" r="2" fill="currentColor"/>
+                </svg>
+            </div>
+            
+            <h2 class="script-font text-5xl text-[#800020] mb-2">Lễ Vu Quy</h2>
+            <p class="text-xs font-light italic text-gray-500">Được tổ chức trang trọng tại nhà hàng Hữu Thành</p>
+        </div>
+    </div>
+
+    <!-- Album Ảnh -->
+    <div class="section bg-white reveal">
+        <h2 class="text-[#800020] font-bold tracking-widest mb-2 uppercase">Album Hình Cưới</h2>
+        <div class="photo-grid">
+            <div class="photo-item"><img src="images/494A1751.JPG" alt="Ảnh 1" onerror="this.src='https://placehold.co/300x400?text=Photo+1'"></div>
+            <div class="photo-item"><img src="images/9A3A1849.JPG" alt="Ảnh 2" onerror="this.src='https://placehold.co/300x400?text=Photo+2'"></div>
+            <div class="photo-item"><img src="images/494A2447.JPG" alt="Ảnh 3" onerror="this.src='https://placehold.co/300x400?text=Photo+3'"></div>
+            <div class="photo-item"><img src="images/494A2579.JPG" alt="Ảnh 4" onerror="this.src='https://placehold.co/300x400?text=Photo+4'"></div>
+            <div class="photo-item"><img src="images/494A2188.JPG" alt="Ảnh 5" onerror="this.src='https://placehold.co/300x400?text=Photo+5'"></div>
+            <div class="photo-item"><img src="images/494A2163.JPG" alt="Ảnh 6" onerror="this.src='https://placehold.co/300x400?text=Photo+6'"></div>
+        </div>
+    </div>
+
+        <!-- Tiệc rượu -->
+        <div class="section reveal">
+            <!-- Họa tiết trang trí góc bo tròn mượt mà -->
+            <svg class="corner-ornament corner-bl" style="width: 100px; height: 100px; color: var(--gold-light);" viewBox="0 0 100 100">
+                <path d="M0,100 C40,100 100,60 100,0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <circle cx="10" cy="90" r="3" fill="currentColor"/>
+            </svg>
+    
+            <div class="info-box">
+                <!-- Bốn góc nhỏ trong box thông tin -->
+                <div class="absolute top-2 left-2 text-[#FFD700] opacity-40">✦</div>
+                <div class="absolute top-2 right-2 text-[#FFD700] opacity-40">✦</div>
+                <div class="absolute bottom-2 left-2 text-[#FFD700] opacity-40">✦</div>
+                <div class="absolute bottom-2 right-2 text-[#FFD700] opacity-40">✦</div>
+    
+                <h2 class="text-[#800020] font-bold text-xl mb-4">TIỆC RƯỢU CHUNG VUI</h2>
+                <p class="text-[11px] text-gray-400 mb-4 uppercase">Trân trọng kính mời quý khách đến dự tiệc rượu tại:</p>
+                <p class="text-3xl font-bold my-2 text-[#800020] script-font">Nhà hàng Hữu Thành</p>
+                <p class="text-[13px] font-bold"> Ấp Tân Thuận - Tân Quới - Vĩnh Long</p>
+                
+                <div class="bg-gradient-to-br from-[#800020] to-[#b91c1c] text-white p-6 mt-6 rounded-2xl shadow-xl relative overflow-hidden">
+                    <div class="relative z-10">
+                        <p class="text-lg">Vào lúc <span class="font-bold text-4xl">10 Giờ 00</span></p>
+                        <p class="text-xl font-bold my-1 uppercase tracking-wider">Thứ Bảy - 23 . 05 . 2026</p>
+                        <p class="text-[10px] opacity-80 italic mt-1">(Nhằm ngày 07 tháng 04 năm Bính Ngọ)</p>
+                    </div>
+                    <div class="absolute -right-6 -bottom-6 opacity-10 text-8xl font-serif">囍</div>
+                </div>
+    
+                <div class="mt-8">
+                    <a href="https://maps.app.goo.gl/zaUhpvJjyoahn19d6" target="_blank" class="btn-maps group">
+                        <span class="relative z-10 flex items-center justify-center gap-2">
+                            <svg width="14" height="14" fill="white" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                            Xem Bản Đồ Google Maps
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    <!-- MỚI: Section Mừng Cưới -->
+    <div class="section reveal">
+        <h2 class="text-[#800020] font-bold tracking-widest mb-4 uppercase">Mừng Cưới</h2>
+        <div class="w-10 h-1 bg-gold mx-auto mb-8"></div>
+
+        <p class="text-sm text-gray-500 italic max-w-[320px] mx-auto mb-8 leading-relaxed">
+            Nếu quý cô bác, anh chị em và bạn bè ở xa không thể đến chung vui,
+            có thể gửi lời chúc và mừng cưới đến cô dâu chú rể qua mã QR bên dưới. ❤️
+        </p>
+
+        <div class="flex justify-center px-2">
+
+            <!-- QR CÔ DÂU -->
+            <div class="qr-card">
+                <p class="text-xs font-bold mb-2 uppercase tracking-widest text-gray-500">
+                    Mừng cưới Cô Dâu
+                </p>
+        
+                <img
+                    src="images/Codau.jpg"
+                    alt="QR Mừng Cưới Cô Dâu"
+                    class="mx-auto w-44 h-44 object-contain rounded-lg shadow-md"
+                    onerror="this.src='https://placehold.co/220x220?text=QR+Co+Dau'"
+                >
+        
+                <p class="mt-4 text-sm font-bold text-[#800020]">Lê Quế Anh</p>
+                <p class="text-[11px] text-gray-500">Agribank</p>
+                <p class="text-[11px] text-gray-500 tracking-wider">7306205283433</p>
+            </div>
+        
+        </div>
+    </div>
+    <!-- SECTION GỬI LỜI CHÚC PHÚC -->
+    <div class="section reveal relative overflow-hidden" style="
+    background:
+        radial-gradient(circle at top, rgba(255,255,255,0.95), rgba(253,250,245,1)),
+        linear-gradient(135deg, rgba(184,134,11,0.03), rgba(128,0,32,0.02));
+    ">
+
+    <!-- Hoa văn nền -->
+    <div class="absolute inset-0 pointer-events-none opacity-10">
+        <div class="absolute top-10 left-8 text-6xl text-[#b8860b]">❦</div>
+        <div class="absolute top-20 right-10 text-5xl text-[#800020]">✦</div>
+        <div class="absolute bottom-20 left-10 text-5xl text-[#800020]">♡</div>
+        <div class="absolute bottom-10 right-8 text-6xl text-[#b8860b]">❦</div>
+    </div>
+
+    <!-- Khung chính -->
+        <div class="info-box max-w-[460px] mx-auto relative z-10">
+
+            <!-- Biểu tượng đầu -->
+            <div class="flex justify-center items-center gap-4 mb-6">
+                <span class="text-[#b8860b] text-2xl">✧</span>
+                <span class="text-4xl text-rose-500 heart-beat">💖</span>
+                <span class="text-[#b8860b] text-2xl">✧</span>
+            </div>
+
+            <!-- Tiêu đề -->
+            <p class="uppercase tracking-[4px] text-[10px] text-gray-400 font-semibold mb-2">
+                Wedding Wishes
+            </p>
+
+            <h2 class="script-font text-5xl text-[#800020] mb-3">
+                Gửi Lời Chúc Phúc
+            </h2>
+
+            <!-- Divider -->
+            <div class="floral-divider">
+                <svg viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="1">
+                    <path d="M0,10 Q25,0 50,10 T100,10" />
+                    <circle cx="50" cy="10" r="2" fill="currentColor"/>
+                </svg>
+            </div>
+
+            <!-- Mô tả -->
+            <p class="text-sm text-gray-500 italic max-w-[320px] mx-auto mb-10 leading-relaxed">
+                Mỗi lời chúc của quý cô bác, anh chị em và bạn bè
+                là món quà tinh thần vô giá, góp thêm niềm vui và hạnh phúc
+                cho ngày trọng đại của chúng tôi. 💕
+            </p>
+
+            <!-- FORM -->
+            <div class="max-w-[400px] mx-auto text-left">
+
+                <label class="block text-[11px] uppercase tracking-widest font-semibold text-[#800020] mb-2">
+                    Người Gửi
+                </label>
+                <input
+                    type="text"
+                    id="wish-name"
+                    placeholder="Nhập tên của bạn..."
+                    style="
+                        background: #fff;
+                        border: 1px solid rgba(184,134,11,0.25);
+                        border-radius: 16px;
+                        padding: 14px 16px;
+                        box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+                        margin-bottom: 18px;
+                    "
+                >
+
+                <label class="block text-[11px] uppercase tracking-widest font-semibold text-[#800020] mb-2">
+                    Lời Chúc
+                </label>
+                <textarea
+                    id="wish-content"
+                    rows="5"
+                    placeholder="Viết những lời chúc tốt đẹp nhất dành cho Quế Anh & Trường Khang..."
+                    style="
+                        background: #fff;
+                        border: 1px solid rgba(184,134,11,0.25);
+                        border-radius: 16px;
+                        padding: 14px 16px;
+                        box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+                        margin-bottom: 20px;
+                        line-height: 1.7;
+                    "
+                ></textarea>
+
+                <!-- Nút gửi -->
+                <button
+                    id="btn-submit-wish"
+                    class="w-full"
+                    style="
+                        background: linear-gradient(135deg, #800020 0%, #a3002a 100%);
+                        color: white;
+                        padding: 14px 20px;
+                        border-radius: 999px;
+                        border: none;
+                        font-weight: 700;
+                        letter-spacing: 2px;
+                        text-transform: uppercase;
+                        font-size: 12px;
+                        cursor: pointer;
+                        box-shadow:
+                            0 10px 25px rgba(128,0,32,0.18),
+                            0 0 20px rgba(184,134,11,0.08);
+                        transition: all 0.35s ease;
+                    "
+                    onmouseover="this.style.transform='translateY(-2px) scale(1.01)'"
+                    onmouseout="this.style.transform='none'"
+                >
+                    💌 Gửi Lời Chúc
+                </button>
+
+                <!-- Cảm ơn -->
+                <p
+                    id="thank-you-msg"
+                    style="
+                        display:none;
+                        margin-top:16px;
+                        padding:14px;
+                        border-radius:16px;
+                        text-align:center;
+                        font-size:13px;
+                        font-weight:600;
+                        background: linear-gradient(135deg, #f0fdf4, #ecfccb);
+                        border: 1px solid #86efac;
+                        color: #15803d;
+                        box-shadow: 0 8px 20px rgba(34,197,94,0.08);
+                    "
+                >
+                    💚 Cảm ơn bạn đã gửi những lời chúc tốt đẹp đến
+                    Quế Anh & Trường Khang!
+                </p>
+            </div>
+
+            <!-- Divider -->
+            <div class="mt-12 mb-6 flex justify-center items-center gap-3">
+                <span class="text-[#b8860b]">✦</span>
+                <span class="text-[#800020] text-lg">💞</span>
+                <span class="text-[#b8860b]">✦</span>
+            </div>
+
+            <!-- Tiêu đề danh sách -->
+            <p class="uppercase tracking-[3px] text-[10px] text-gray-400 font-semibold mb-4">
+                Những Lời Chúc Yêu Thương
+            </p>
+
+            <!-- Danh sách lời chúc -->
+            <div
+                id="wishes-container"
+                class="text-left max-h-[420px] overflow-y-auto pr-1"
+                style="
+                    scrollbar-width: thin;
+                    scrollbar-color: rgba(184,134,11,0.4) transparent;
+                "
+            >
+                <p class="text-center text-xs italic text-gray-400 py-4">
+                    Đang tải những lời chúc yêu thương...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kết thúc -->
+    <div class="section pb-32">
+        <!-- Họa tiết cuối thiệp -->
+        <div class="mb-10 flex justify-center items-center gap-6">
+            <!-- Ngôi sao trái: màu vàng Hex, không opacity, ép kiểu text -->
+            <span class="text-2xl text-[#FFD700]">✧&#xFE0E;</span>
+            
+            <!-- Ngôi sao giữa: lớn hơn, có hiệu ứng phát sáng (shadow) -->
+            <span class="text-4xl text-[#FFD700] drop-shadow-[0_0_10px_rgba(255,215,0,0.8)]">✦&#xFE0E;</span>
+            
+            <!-- Ngôi sao phải -->
+            <span class="text-2xl text-[#FFD700]">✧&#xFE0E;</span>
+        </div>
+        
+        
+        <h2 class="script-font text-6xl text-[#800020]">Cảm ơn</h2>
+        <div class="w-12 h-[1px] bg-gold mx-auto my-6"></div>
+        <p class="text-[12px] text-gray-500 italic max-w-[280px] mx-auto leading-relaxed">
+            Sự hiện diện của quý vị là niềm vinh hạnh <br> của gia đình chúng tôi!
+        </p>
+        
+        <div class="mt-12 text-[#b8860b] opacity-30 text-2xl">❦</div>
+    </div>
+</div>
+
+<script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    
+    import {
+        getFirestore,
+        collection,
+        addDoc,
+        onSnapshot,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    
+    import {
+        getAuth,
+        signInAnonymously,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    
+    
+    const firebaseConfig = 
+    {
+        apiKey: "AIzaSyBwvr90STX3AHIV0jz8bnQY643mT8fI5Tg",
+        authDomain: "wedding-queanh-truongkha-903da.firebaseapp.com",
+        projectId: "wedding-queanh-truongkha-903da",
+        storageBucket: "wedding-queanh-truongkha-903da.firebasestorage.app",
+        messagingSenderId: "638966918824",
+        appId: "1:638966918824:web:0ff4349a37011243e59c9d"
+    };
+    
+    // INIT FIREBASE
+    const app = initializeApp(firebaseConfig);
+    
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    
+    const wishesContainer = document.getElementById('wishes-container');
+    const wishNameInput = document.getElementById('wish-name');
+    const wishContentInput = document.getElementById('wish-content');
+    const btnSubmit = document.getElementById('btn-submit-wish');
+    const thankYouMsg = document.getElementById('thank-you-msg');
+    
+    
+    // LOGIN ẨN DANH
+    signInAnonymously(auth)
+        .then(() => {
+            console.log("Đăng nhập ẩn danh thành công");
+        })
+        .catch((error) => {
+            console.error("Lỗi đăng nhập:", error);
+        });
+    
+    
+    // LOAD WISHES
+    onAuthStateChanged(auth, (user) => {
+    
+        if (!user) return;
+    
+        const wishesRef = collection(db, "wishes");
+    
+        onSnapshot(wishesRef, (snapshot) => {
+    
+            let wishes = [];
+    
+            snapshot.forEach((doc) => {
+                wishes.push(doc.data());
+            });
+    
+            wishes.sort((a, b) =>
+                (b.createdAt?.seconds || 0) -
+                (a.createdAt?.seconds || 0)
+            );
+    
+            wishesContainer.innerHTML =
+                wishes.length === 0
+                ? `
+                    <p class="text-center text-xs italic text-gray-400">
+                        Chưa có lời chúc nào.
+                    </p>
+                `
+                : wishes.map(w => `
+                    <div class="wish-card">
+                        <p class="font-bold text-sm text-[#800020]">
+                            ${w.name}
+                        </p>
+    
+                        <p class="text-xs text-gray-600 mt-1">
+                            ${w.content}
+                        </p>
+                    </div>
+                `).join('');
+    
+        });
+    
+    });
+    
+    
+    // SUBMIT WISH
+    btnSubmit.addEventListener('click', async () => {
+    
+        const name = wishNameInput.value.trim();
+        const content = wishContentInput.value.trim();
+    
+        if (!name || !content) {
+            alert('Vui lòng nhập đầy đủ nhé!');
+            return;
+        }
+    
+        btnSubmit.disabled = true;
+        btnSubmit.innerText = 'Đang gửi...';
+    
+        try {
+    
+            await addDoc(collection(db, "wishes"), {
+                name,
+                content,
+                createdAt: serverTimestamp()
+            });
+    
+            wishNameInput.value = '';
+            wishContentInput.value = '';
+    
+            btnSubmit.style.display = 'none';
+            thankYouMsg.style.display = 'block';
+    
+            setTimeout(() => {
+    
+                btnSubmit.style.display = 'block';
+                btnSubmit.disabled = false;
+                btnSubmit.innerText = '💌 Gửi Lời Chúc';
+    
+                thankYouMsg.style.display = 'none';
+    
+            }, 5000);
+    
+        } catch (e) {
+    
+            console.error(e);
+    
+            alert('Có lỗi xảy ra khi gửi!');
+    
+            btnSubmit.disabled = false;
+            btnSubmit.innerText = '💌 Gửi Lời Chúc';
+        }
+    
+    });
+    
+</script>
+
+<script>
+    /* =========================
+        ORIGINAL LOGIC (KEEP AS IS)
+    ========================= */
+    function reveal() {
+        document.querySelectorAll(".reveal").forEach(el => {
+            const windowHeight = window.innerHeight;
+            const elementTop = el.getBoundingClientRect().top;
+            if (elementTop < windowHeight - 100) {
+                el.classList.add("active");
+            }
+        });
+    }
+    window.addEventListener("scroll", reveal);
+    
+    const canvas = document.getElementById('heart-canvas');
+    const ctx = canvas.getContext('2d');
+    let hearts = [];
+    
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    
+    class Heart {
+        constructor() { this.reset(); }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height - canvas.height;
+            this.size = Math.random() * 8 + 4;
+            this.speed = Math.random() * 0.7 + 0.35;
+            this.opacity = Math.random() * 0.5 + 0.2;
+            const colors = ['#f43f5e', '#fb7185', '#fda4af', '#b8860b', '#800020'];
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        draw() {
+            ctx.save();
+            ctx.globalAlpha = this.opacity;
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            const h = this.size * 0.3;
+            ctx.moveTo(this.x, this.y + h);
+            ctx.bezierCurveTo(this.x, this.y, this.x - this.size / 2, this.y, this.x - this.size / 2, this.y + h);
+            ctx.bezierCurveTo(this.x - this.size / 2, this.y + (this.size + h) / 2, this.x, this.y + (this.size + h) / 2, this.x, this.y + this.size);
+            ctx.bezierCurveTo(this.x, this.y + (this.size + h) / 2, this.x + this.size / 2, this.y + (this.size + h) / 2, this.x + this.size / 2, this.y + h);
+            ctx.bezierCurveTo(this.x + this.size / 2, this.y, this.x, this.y, this.x, this.y + h);
+            ctx.fill();
+            ctx.restore();
+        }
+        update() {
+            this.y += this.speed;
+            this.x += Math.sin(this.y / 70) * 0.25;
+            if (this.y > canvas.height + 20) this.reset();
+        }
+    }
+    
+    function initHearts() {
+        hearts = [];
+        for (let i = 0; i < 40; i++) hearts.push(new Heart());
+    }
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hearts.forEach(heart => { heart.update(); heart.draw(); });
+        requestAnimationFrame(animate);
+    }
+    initHearts();
+    animate();
+    
+    let isAutoScrolling = false;
+    let lastInteractionTime = Date.now();
+    const SCROLL_SPEED = 1.5; 
+    const RESUME_DELAY = 3000;
+
+    function autoScroll() {
+        if (!isAutoScrolling) return;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (window.scrollY >= maxScroll - 1) { isAutoScrolling = false; return; }
+        const timeSinceLastInteraction = Date.now() - lastInteractionTime;
+        if (timeSinceLastInteraction > RESUME_DELAY) {
+            window.scrollBy(0, SCROLL_SPEED);
+            reveal();
+        }
+        requestAnimationFrame(autoScroll);
+    }
+
+    function startAutoScroll() {
+        isAutoScrolling = true;
+        lastInteractionTime = Date.now();
+        requestAnimationFrame(autoScroll);
+    }
+
+    ['mousedown', 'wheel', 'touchstart', 'touchmove', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, () => lastInteractionTime = Date.now(), { passive: true });
+    });
+
+    const music = document.getElementById('wedding-music');
+    const disc = document.getElementById('music-disc');
+    let isPlaying = false;
+    
+    function playMusic() { music.play().catch(() => {}); disc.classList.add('rotating'); isPlaying = true; }
+    function pauseMusic() { music.pause(); disc.classList.remove('rotating'); isPlaying = false; }
+    window.toggleMusic = function() { if (isPlaying) pauseMusic(); else playMusic(); }
+    
+    window.startInvitation = function() {
+        const overlay = document.getElementById('welcome-overlay');
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            reveal();
+            setTimeout(() => startAutoScroll(), 3000);
+        }, 1000);
+        playMusic();
+    }
+    
+    window.addEventListener('load', reveal);
+</script>
+</body>
+</html>
